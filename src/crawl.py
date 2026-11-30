@@ -148,7 +148,8 @@ class AsyncCrawler:
 
 
     async def __aenter__(self):
-        pass
+        self.session = aiohttp.ClientSession()
+        return self
 
     async def __aexit__(self, exc_type, exc, tb):
         pass
