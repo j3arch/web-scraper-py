@@ -210,7 +210,9 @@ class AsyncCrawler:
 
     
     async def crawl(self) -> dict[str, PageData]:
-        pass
+        await self.crawl_page(self.base_url)
+        return self.page_data
 
 async def crawl_site_async(base_url: str) -> dict[str, PageData]:
-    pass
+    async with AsyncCrawler(base_url) as crawler:
+        return await crawler.crawl()
