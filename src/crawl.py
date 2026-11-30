@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup, Tag
 from typing import TypedDict
 import asyncio
 import aiohttp
+from types import TracebackType
 
 class PageData(TypedDict):
     url: str
@@ -147,12 +148,13 @@ class AsyncCrawler:
 
 
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> "AsyncCrawler":
         self.session = aiohttp.ClientSession()
         return self
 
-    async def __aexit__(self, exc_type, exc, tb):
-        pass
+    async def __aexit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None) -> None:
+        if self.session is not None:
+            await self.session.close()
 
     async def add_page_visit(self, normalized_url: str) -> bool:
         pass
