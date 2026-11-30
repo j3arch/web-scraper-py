@@ -23,6 +23,7 @@ async def main() -> None:
     for page in page_data.values():
         print(f"Found {len(page['outgoing_links'])} outgoing links on {page['url']}")
 
+    print(f"Crawling complete. Found {len(page_data)} pages.")
     write_json_report(page_data)
     sys.exit(0)
 
