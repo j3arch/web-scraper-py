@@ -157,7 +157,11 @@ class AsyncCrawler:
             await self.session.close()
 
     async def add_page_visit(self, normalized_url: str) -> bool:
-        pass
+        async with self.lock:
+            if normalized_url in self.visited:
+                return False
+        self.visited.add(normalized_url)
+        return True
 
     async def get_html(self, url: str) -> str | None:
         pass
