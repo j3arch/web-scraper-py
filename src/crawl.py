@@ -181,8 +181,34 @@ class AsyncCrawler:
             return None
 
     async def crawl_page(self, current_url: str) -> None:
-        pass
+        current_url_obj = urlsplit(current_url)
+        if current_url_obj.netloc != self.base_domain:
+            return
+        normalized_url = normalize_url(current_url)
 
+        is_new = await self.add_page_visit(normalized_url)
+        if not is_new:
+            return
+
+        async with self.semaphore:
+            print(f"Crawling {current_url} (Active: {self.max_concurrency - self.semaphore._value})")
+            html = await self.get_html(current_url)
+            if html is None:
+                return
+
+            page_info = extract_page_data(html, current_url)
+            async with self.lock:
+                self.page_data[normalized_url] = page_info
+            next_urls = page_info["outgoing_links"]
+
+        tasks: list[asyncio.Task[None]] = []
+        for next_url in next_urls:
+            tasks.append(asyncio.create_task(self.crawl_page(next_url)))
+
+        if tasks:
+            await asyncio.gather(*tasks)
+
+    
     async def crawl(self) -> dict[str, PageData]:
         pass
 
