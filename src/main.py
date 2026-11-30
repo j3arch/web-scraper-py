@@ -1,6 +1,7 @@
 import sys
 import asyncio
 from crawl import crawl_site_async
+from json_report import write_json_report
 
 
 async def main() -> None:
@@ -21,6 +22,8 @@ async def main() -> None:
     print(f"Found {len(page_data)} pages:")
     for page in page_data.values():
         print(f"Found {len(page['outgoing_links'])} outgoing links on {page['url']}")
+
+    write_json_report(page_data)
     sys.exit(0)
 
 
