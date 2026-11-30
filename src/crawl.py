@@ -164,7 +164,21 @@ class AsyncCrawler:
         return True
 
     async def get_html(self, url: str) -> str | None:
-        pass
+        if self.session is None:
+            return None
+        try:
+            async with self.session.get(url, headers={"User-Agent": "BootCrawler/1.0"}) as response:
+                if response.status > 399:
+                    print(f"Error: HTTP {response.status} for {url}")
+                    return None
+                content_type = response.headers.get("content-type", "")
+                if "text/html" not in content_type:
+                    print(f"Error: Non-HTML content {content_type} for {url}")
+                    return None
+                return await response.text()
+        except Exception as e:
+            print(f"Error fetching {url}: {e}")
+            return None
 
     async def crawl_page(self, current_url: str) -> None:
         pass
