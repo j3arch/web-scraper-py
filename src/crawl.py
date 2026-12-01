@@ -121,7 +121,7 @@ class AsyncCrawler:
         if self.session is None:
             return None
         try:
-            async with self.session.get(url) as response:
+            async with self.session.get(url, headers={"User-Agent": "Crawler/1.0"}) as response:
                 if response.status > 399:
                     print(f"Error: HTTP {response.status} for {url}")
                     return None
