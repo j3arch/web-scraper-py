@@ -81,15 +81,18 @@ def extract_page_data(html: str, page_url: str) -> PageData:
     }
 
 class AsyncCrawler:
-    def __init__(self, base_url: str) -> None:
+    def __init__(self, base_url: str, max_concurrency: int, max_pages: int) -> None:
         self.base_url = base_url
         self.base_domain = urlsplit(base_url).netloc
         self.page_data: dict[str, PageData] = {}
         self.visited: set[str] = set()
         self.lock = asyncio.Lock()
-        self.max_concurrency = 3
+        self.max_concurrency = max_concurrency
+        self.max_pages = max_pages
         self.semaphore = asyncio.Semaphore(self.max_concurrency)
         self.session: aiohttp.ClientSession | None = None
+        self.should_stop = False
+        self.all_tasks: set[asyncio.Task[None]] = set()
 
 
 
