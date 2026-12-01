@@ -106,6 +106,8 @@ class AsyncCrawler:
 
     async def add_page_visit(self, normalized_url: str) -> bool:
         async with self.lock:
+            if self.should_stop:
+                return False
             if normalized_url in self.visited:
                 return False
         self.visited.add(normalized_url)
