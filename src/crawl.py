@@ -110,6 +110,10 @@ class AsyncCrawler:
                 return False
             if normalized_url in self.visited:
                 return False
+            if len(self.visited) >= self.max_pages:
+                self.should_stop = True
+                print("Reached maximum number of pages to crawl.")
+                return False
         self.visited.add(normalized_url)
         return True
 
@@ -117,7 +121,7 @@ class AsyncCrawler:
         if self.session is None:
             return None
         try:
-            async with self.session.get(url, headers={"User-Agent": "BootCrawler/1.0"}) as response:
+            async with self.session.get(url) as response:
                 if response.status > 399:
                     print(f"Error: HTTP {response.status} for {url}")
                     return None
