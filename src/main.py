@@ -28,10 +28,6 @@ async def main() -> None:
     print(f"starting async crawl of: {base_url}...")
 
     page_data = await crawl_site_async(base_url, max_concurrency, max_pages)
- 
-    print(f"Found {len(page_data)} pages:")
-    for page in page_data.values():
-        print(f"Found {len(page['outgoing_links'])} outgoing links on {page['url']}")
 
     print(f"Crawling complete. Found {len(page_data)} pages.")
     write_json_report(page_data)
