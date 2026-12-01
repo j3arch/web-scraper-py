@@ -135,6 +135,8 @@ class AsyncCrawler:
             return None
 
     async def crawl_page(self, current_url: str) -> None:
+        if self.should_stop:
+            return
         current_url_obj = urlsplit(current_url)
         if current_url_obj.netloc != self.base_domain:
             return
@@ -154,6 +156,9 @@ class AsyncCrawler:
             async with self.lock:
                 self.page_data[normalized_url] = page_info
             next_urls = page_info["outgoing_links"]
+
+        if self.should_stop:
+            return
 
         tasks: list[asyncio.Task[None]] = []
         for next_url in next_urls:
